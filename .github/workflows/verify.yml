@@ -1,0 +1,63 @@
+name: Verify Nexovate Media
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check JavaScript module syntax
+        run: |
+          for f in js/*.js components/*.js data/*.js; do
+            node --check "$f"
+          done
+
+      - name: Verify CSP hygiene and DOM integrity
+        run: |
+          python3 - <<'EOF'
+          import os, re
+
+          with open("index.html") as f:
+              html = f.read()
+
+          assert not re.search(r'\sstyle\s*=', html), "Inline style= attribute found"
+          assert not re.search(r'\son[a-z]+\s*=', html, re.I), "Inline event handler found"
+
+          panels = re.findall(r'class="panel" data-index="(\d+)"', html)
+          assert panels == [str(i) for i in range(14)], f"Unexpected panel indices: {panels}"
+
+          dangerous = ("innerHTML", "outerHTML", "document.write", "eval(")
+          for folder in ("js", "components", "data"):
+              for fn in sorted(os.listdir(folder)):
+                  if not fn.endswith(".js"):
+                      continue
+                  path = os.path.join(folder, fn)
+                  with open(path) as f:
+                      code = f.read()
+                  for sink in dangerous:
+                      assert sink not in code, f"Dangerous sink {sink} in {path}"
+
+          ids_in_html = set(re.findall(r'id="([^"]+)"', html))
+          dynamic_ids = {"marqueeTrack"}
+          for folder in ("js", "components"):
+              for fn in sorted(os.listdir(folder)):
+                  if not fn.endswith(".js"):
+                      continue
+                  with open(os.path.join(folder, fn)) as f:
+                      code = f.read()
+                  for m in re.findall(r"getElementById\('([^']+)'\)", code):
+                      assert m in ids_in_html or m in dynamic_ids, f"Missing #{m} in {folder}/{fn}"
+
+          print("All CI verification checks passed!")
+          EOF

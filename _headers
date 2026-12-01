@@ -1,0 +1,13 @@
+/*
+  Production HTTP Security Headers (compatible with Netlify, Cloudflare Pages, etc.)
+  Ensures clickjacking, MIME-sniffing, referrer leakage, and XSS defenses at the edge.
+*/
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'report-sample'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com data:; manifest-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cross-Origin-Resource-Policy: same-origin

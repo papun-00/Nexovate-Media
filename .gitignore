@@ -1,0 +1,16 @@
+# macOS & OS files
+.DS_Store
+Thumbs.db
+
+# Dependencies & caches
+node_modules/
+.npm/
+.cache/
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
